@@ -1,38 +1,36 @@
-# ASM Quest
+# asm quest
 
-Interactive x86-64 assembly learning app: lessons, code playground, practice projects, and mini-games.
+a small web app for learning x86-64 assembly without installing a full toolchain.
 
-## Local development
+you get lessons, a code playground that actually runs instructions in the browser, a few practice tools, and some mini-games. progress (xp, levels, badges) stays in local storage.
+
+## run it
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000/
+open http://localhost:3000
 
-## Production build
+## build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Scripts
+## what's in here
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Vite dev server |
-| `npm run build` | Production build to `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm test` | Simulator unit + stress checks |
-| `npm run test:e2e` | Headless Chrome route smoke tests |
+- **lessons** — registers, stack, arithmetic, bitwise, strings, file i/o
+- **playground** — write / run / step assembly, watch registers and stack
+- **projects** — xor cipher, base converter, sorting visualiser
+- **games** — match registers, decode instructions, bitwise and stack puzzles
 
-## Deploy (Vercel)
+## stack
 
-1. Import this GitHub repo in Vercel
-2. Framework preset: Vite (or use `vercel.json`)
-3. Build command: `npm run build`
-4. Output directory: `dist`
+vanilla js, vite, codemirror. no backend.
 
-Routing uses hash URLs (`#/lesson/registers`), so client navigation works without server path rewrites.
+## deploy
+
+point vercel at this repo. build: `npm run build`, output: `dist`. routing uses hash urls (`#/editor`), so it works as a static site.
