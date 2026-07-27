@@ -1,4 +1,10 @@
+import { getLocale, applyLocale, t } from '../i18n/index.js';
+
 export function renderNavbar() {
+  const locale = getLocale();
+  const enActive = locale === 'en';
+  const frActive = locale === 'fr';
+
   return `
     <div style="display: flex; align-items: center; gap: 1rem;">
       <a href="#/" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none;">
@@ -11,10 +17,10 @@ export function renderNavbar() {
       </a>
     </div>
     
-    <div style="display: flex; align-items: center; gap: 2rem;">
+    <div style="display: flex; align-items: center; gap: 1.25rem;">
       <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
         <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600;">
-          <span style="color: var(--accent-amber);"><i data-lucide="star" style="width: 14px; height: 14px;"></i> Level <span id="nav-level-display">1</span></span>
+          <span style="color: var(--accent-amber);"><i data-lucide="star" style="width: 14px; height: 14px;"></i> ${t('nav.level')} <span id="nav-level-display">1</span></span>
           <span style="color: var(--text-secondary);">|</span>
           <span style="color: var(--accent-green);"><span id="nav-xp-display">0</span> XP</span>
         </div>
@@ -22,8 +28,16 @@ export function renderNavbar() {
           <div id="nav-xp-progress" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-green)); transition: width 0.3s ease;"></div>
         </div>
       </div>
+
+      <div id="nav-lang-toggle" role="group" aria-label="Language" style="display: flex; align-items: center; gap: 0.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700;">
+        <button type="button" class="btn btn-ghost" data-locale="en" aria-pressed="${enActive}"
+          style="padding: 0.25rem 0.5rem; min-width: 0; color: ${enActive ? 'var(--accent-green)' : 'var(--text-secondary)'}; ${enActive ? 'border-bottom: 2px solid var(--accent-green);' : ''}">EN</button>
+        <span style="color: var(--text-secondary);">|</span>
+        <button type="button" class="btn btn-ghost" data-locale="fr" aria-pressed="${frActive}"
+          style="padding: 0.25rem 0.5rem; min-width: 0; color: ${frActive ? 'var(--accent-green)' : 'var(--text-secondary)'}; ${frActive ? 'border-bottom: 2px solid var(--accent-green);' : ''}">FR</button>
+      </div>
       
-      <button class="btn btn-ghost" id="nav-settings-btn" title="Settings">
+      <button class="btn btn-ghost" id="nav-settings-btn" title="${t('nav.settings')}">
         <i data-lucide="settings"></i>
       </button>
     </div>
@@ -32,12 +46,25 @@ export function renderNavbar() {
 
 export function bindNavbarEvents() {
   const btn = document.getElementById('nav-settings-btn');
-  if (!btn || btn.dataset.bound === '1') return;
-  btn.dataset.bound = '1';
-  btn.addEventListener('click', async () => {
-    const { openSettings } = await import('./Settings.js');
-    openSettings();
-  });
+  if (btn && btn.dataset.bound !== '1') {
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const { openSettings } = await import('./Settings.js');
+      openSettings();
+    });
+  }
+
+  const lang = document.getElementById('nav-lang-toggle');
+  if (lang && lang.dataset.bound !== '1') {
+    lang.dataset.bound = '1';
+    lang.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-locale]');
+      if (!target) return;
+      const next = target.dataset.locale;
+      if (next === getLocale()) return;
+      applyLocale(next);
+    });
+  }
 }
 
 export function updateNavbarProgress() {

@@ -1,9 +1,8 @@
-import { updateNavbarProgress } from './components/Navbar.js';
-
 const defaultState = {
   username: 'Learner',
   xp: 0,
   level: 1,
+  locale: 'en',
   lessonsCompleted: [],
   gamesPlayed: {},
   projectsCompleted: [],
@@ -27,6 +26,7 @@ export function getState() {
     const merged = { ...defaultState, ...parsed };
     return {
       ...merged,
+      locale: merged.locale === 'fr' ? 'fr' : 'en',
       lessonsCompleted: Array.isArray(merged.lessonsCompleted) ? merged.lessonsCompleted : [],
       projectsCompleted: Array.isArray(merged.projectsCompleted) ? merged.projectsCompleted : [],
       badges: Array.isArray(merged.badges) ? merged.badges : [],
@@ -57,11 +57,9 @@ export function setState(partial) {
     window.showToast?.('Could not save progress (storage full?)', 'error');
   }
 
-  try {
-    updateNavbarProgress();
-  } catch (e) {
-    console.warn('Navbar update failed:', e);
-  }
+  import('./components/Navbar.js')
+    .then((m) => m.updateNavbarProgress())
+    .catch((e) => console.warn('Navbar update failed:', e));
   return newState;
 }
 

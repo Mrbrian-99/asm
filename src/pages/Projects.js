@@ -2,16 +2,17 @@ import { getState } from '../state.js';
 import { renderXorCipher, initXorCipher } from '../projects/XorCipher.js';
 import { renderConverter, initConverter } from '../projects/Converter.js';
 import { renderSorter, initSorter } from '../projects/Sorter.js';
-
-const projectsList = [
-  { id: 'xor', title: 'XOR Cipher', icon: 'lock', desc: 'Encrypt and decrypt text using the XOR bitwise operation.', xp: 75 },
-  { id: 'converter', title: 'Base Converter', icon: 'arrow-left-right', desc: 'Convert numbers between Binary, Decimal, and Hexadecimal.', xp: 75 },
-  { id: 'sorter', title: 'Sorting Visualiser', icon: 'bar-chart-2', desc: 'Visualize how assembly algorithms sort arrays.', xp: 100 }
-];
+import { t } from '../i18n/index.js';
 
 export default function renderProjectsHub() {
   const state = getState();
   const completed = Array.isArray(state.projectsCompleted) ? state.projectsCompleted : [];
+
+  const projectsList = [
+    { id: 'xor', title: t('projects.xorTitle'), icon: 'lock', desc: t('projects.xorDesc'), xp: 75 },
+    { id: 'converter', title: t('projects.convTitle'), icon: 'arrow-left-right', desc: t('projects.convDesc'), xp: 75 },
+    { id: 'sorter', title: t('projects.sortTitle'), icon: 'bar-chart-2', desc: t('projects.sortDesc'), xp: 100 }
+  ];
   
   const renderCard = (proj) => {
     const isCompleted = completed.includes(proj.id);
@@ -28,7 +29,7 @@ export default function renderProjectsHub() {
         </div>
         
         <a href="#/projects/${proj.id}" class="btn ${isCompleted ? 'btn-secondary' : 'btn-primary'}" style="width: 100%;">
-          ${isCompleted ? 'Review Project' : 'Start Project'}
+          ${isCompleted ? t('projects.review') : t('projects.start')}
         </a>
       </div>
     `;
@@ -36,8 +37,8 @@ export default function renderProjectsHub() {
 
   return `
     <div style="margin-bottom: 3rem; text-align: center;">
-      <h1 class="glow-text">Practice Projects</h1>
-      <p style="color: var(--text-secondary);">Apply your assembly knowledge by building real tools.</p>
+      <h1 class="glow-text">${t('projects.title')}</h1>
+      <p style="color: var(--text-secondary);">${t('projects.subtitle')}</p>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
       ${projectsList.map(renderCard).join('')}
@@ -58,12 +59,12 @@ export function renderProject(id) {
     projectHtml = renderSorter();
     setTimeout(initSorter, 0);
   } else {
-    projectHtml = `<div class="card"><h2>Project Not Found</h2></div>`;
+    projectHtml = `<div class="card"><h2>${t('projects.notFound')}</h2></div>`;
   }
 
   return `
     <div>
-      <a href="#/projects" class="btn btn-ghost" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"></i> Back to Hub</a>
+      <a href="#/projects" class="btn btn-ghost" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"></i> ${t('common.backToHub')}</a>
       ${projectHtml}
     </div>
   `;

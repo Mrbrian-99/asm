@@ -2,10 +2,12 @@ import { router } from './router.js';
 import { renderNavbar, updateNavbarProgress } from './components/Navbar.js';
 import { renderSidebar } from './components/Sidebar.js';
 import { getState, initBadgeCheckInterval, setState } from './state.js';
+import { getLocale, t } from './i18n/index.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
     const state = getState();
+    document.documentElement.lang = getLocale();
 
     if (state.username === 'Learner') {
       renderSigninModal();
@@ -30,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('App bootstrap failed:', e);
     const app = document.getElementById('app');
     if (app) {
-      app.innerHTML = `<div class="card"><h2>Startup Error</h2><pre class="code-block">${e.message}</pre></div>`;
+      app.innerHTML = `<div class="card"><h2>${t('common.startupError')}</h2><pre class="code-block">${e.message}</pre></div>`;
     }
   }
 });
@@ -111,12 +113,12 @@ function renderSigninModal() {
         <div style="font-size: 4rem; color: var(--accent-green); margin-bottom: 1rem;">
           <i data-lucide="terminal" style="width: 80px; height: 80px;"></i>
         </div>
-        <h2 class="glow-text" style="color: var(--text-primary); margin-bottom: 0.5rem;">Enter The Matrix</h2>
-        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Identify yourself to begin the quest.</p>
+        <h2 class="glow-text" style="color: var(--text-primary); margin-bottom: 0.5rem;">${t('signin.title')}</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">${t('signin.subtitle')}</p>
         
-        <input type="text" id="signin-username" placeholder="Hacker Handle" style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); padding: 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; margin-bottom: 1.5rem; text-align: center; border-radius: var(--radius-sm);" autocomplete="off" />
+        <input type="text" id="signin-username" placeholder="${t('signin.placeholder')}" style="width: 100%; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary); padding: 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; margin-bottom: 1.5rem; text-align: center; border-radius: var(--radius-sm);" autocomplete="off" />
         
-        <button id="signin-btn" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 0.75rem;">Initialize System</button>
+        <button id="signin-btn" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 0.75rem;">${t('signin.button')}</button>
       </div>
     </div>
   `;
@@ -129,13 +131,13 @@ function renderSigninModal() {
   const handleSignin = () => {
     const val = input.value.trim();
     if (val.length < 2) {
-      window.showToast('Handle must be at least 2 characters', 'error');
+      window.showToast(t('signin.tooShort'), 'error');
       return;
     }
     
     setState({ username: val });
     container.innerHTML = '';
-    window.showToast(`Welcome to ASM Quest, ${val}!`, 'success');
+    window.showToast(t('signin.welcome', { name: val }), 'success');
     if (window.location.hash === '#/' || window.location.hash === '') {
       router();
     }

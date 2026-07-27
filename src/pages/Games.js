@@ -1,14 +1,15 @@
 import { getState, recordGameScore, addXP } from '../state.js';
-
-const gamesList = [
-  { id: 'register-match', title: 'Register Match', icon: 'layers', desc: 'Match registers to their System V AMD64 purposes.', difficulty: 1, xp: 100 },
-  { id: 'instruction-decode', title: 'Instruction Decoder', icon: 'terminal-square', desc: 'Quiz: what does this assembly instruction do?', difficulty: 1, xp: 150 },
-  { id: 'bitwise-challenge', title: 'Bitwise Challenge', icon: 'binary', desc: 'Apply AND / OR / XOR / shifts to hit the target.', difficulty: 2, xp: 150 },
-  { id: 'stack-puzzle', title: 'Stack Puzzle', icon: 'align-vertical-space-around', desc: 'Push and pop to reach the target stack state.', difficulty: 3, xp: 125 }
-];
+import { t, pick } from '../i18n/index.js';
 
 export default function renderGamesHub() {
   const state = getState();
+
+  const gamesList = [
+    { id: 'register-match', title: t('games.rmTitle'), icon: 'layers', desc: t('games.rmDesc'), difficulty: 1, xp: 100 },
+    { id: 'instruction-decode', title: t('games.idTitle'), icon: 'terminal-square', desc: t('games.idDesc'), difficulty: 1, xp: 150 },
+    { id: 'bitwise-challenge', title: t('games.bwTitle'), icon: 'binary', desc: t('games.bwDesc'), difficulty: 2, xp: 150 },
+    { id: 'stack-puzzle', title: t('games.spTitle'), icon: 'align-vertical-space-around', desc: t('games.spDesc'), difficulty: 3, xp: 125 }
+  ];
 
   const renderGameCard = (game) => {
     const stats = state.gamesPlayed[game.id] || { plays: 0, bestScore: 0 };
@@ -21,23 +22,23 @@ export default function renderGamesHub() {
         <p style="color: var(--text-secondary); margin-bottom: 1.5rem; flex: 1;">${game.desc}</p>
         <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 1.5rem;">
           <span style="color: var(--accent-amber);">${diffStars}</span>
-          <span style="color: var(--accent-green);">Up to ${game.xp} XP</span>
+          <span style="color: var(--accent-green);">${t('games.upToXp', { xp: game.xp })}</span>
         </div>
         ${stats.plays > 0 ? `
           <div style="background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.85rem; display: flex; justify-content: space-between;">
-            <span style="color: var(--text-secondary);">Best Score:</span>
+            <span style="color: var(--text-secondary);">${t('games.bestScore')}</span>
             <span style="font-weight: bold;">${stats.bestScore}</span>
           </div>
         ` : ''}
-        <a href="#/games/${game.id}" class="btn btn-primary" style="width: 100%;">Play Now</a>
+        <a href="#/games/${game.id}" class="btn btn-primary" style="width: 100%;">${t('games.playNow')}</a>
       </div>
     `;
   };
 
   return `
     <div style="margin-bottom: 3rem; text-align: center;">
-      <h1 class="glow-text">Mini-Games Hub</h1>
-      <p style="color: var(--text-secondary);">Train your assembly brain and earn XP!</p>
+      <h1 class="glow-text">${t('games.title')}</h1>
+      <p style="color: var(--text-secondary);">${t('games.subtitle')}</p>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
       ${gamesList.map(renderGameCard).join('')}
@@ -57,8 +58,8 @@ export function renderGame(id) {
   if (!game) {
     return `
       <div>
-        <a href="#/games" class="btn btn-ghost" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"></i> Back to Hub</a>
-        <div class="card"><h2>Game not found</h2><p>Unknown game id "${id}".</p></div>
+        <a href="#/games" class="btn btn-ghost" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"></i> ${t('common.backToHub')}</a>
+        <div class="card"><h2>${t('games.notFound')}</h2><p>${t('games.unknownId', { id })}</p></div>
       </div>
     `;
   }
@@ -67,7 +68,7 @@ export function renderGame(id) {
 
   return `
     <div>
-      <a href="#/games" class="btn btn-ghost" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"></i> Back to Hub</a>
+      <a href="#/games" class="btn btn-ghost" style="margin-bottom: 2rem;"><i data-lucide="arrow-left"></i> ${t('common.backToHub')}</a>
       ${game.html()}
     </div>
   `;
@@ -76,17 +77,17 @@ export function renderGame(id) {
 function finishGame(id, score) {
   recordGameScore(id, score);
   addXP(score);
-  window.showToast?.(`Game Complete! Score: ${score} (+${score} XP)`, 'success');
+  window.showToast?.(t('games.complete', { score }), 'success');
 }
 
 function registerMatchHtml() {
   return `
     <div id="game-rm-container" style="max-width: 800px; margin: 0 auto; text-align: center;">
-      <h2>Register Match</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 2rem;">Match each register with its System V AMD64 purpose.</p>
+      <h2>${t('games.rmTitle')}</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">${t('games.rmDesc')}</p>
       <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 1.2rem; font-family: 'JetBrains Mono', monospace;">
-        <span>Moves: <span id="rm-moves">0</span></span>
-        <span>Matches: <span id="rm-matches">0</span>/8</span>
+        <span>${t('games.moves')}: <span id="rm-moves">0</span></span>
+        <span>${t('games.matches')}: <span id="rm-matches">0</span>/8</span>
       </div>
       <div id="rm-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;"></div>
     </div>
@@ -99,21 +100,21 @@ function initRegisterMatch() {
 
   const pairs = [
     { match: 1, text: 'RAX', type: 'reg' },
-    { match: 1, text: 'Accumulator / Return Value', type: 'desc' },
+    { match: 1, text: pick({ en: 'Accumulator / Return Value', fr: 'Accumulateur / valeur de retour' }), type: 'desc' },
     { match: 2, text: 'RDI', type: 'reg' },
-    { match: 2, text: '1st Argument (SysV)', type: 'desc' },
+    { match: 2, text: pick({ en: '1st Argument (SysV)', fr: '1er argument (SysV)' }), type: 'desc' },
     { match: 3, text: 'RSI', type: 'reg' },
-    { match: 3, text: '2nd Argument (SysV)', type: 'desc' },
+    { match: 3, text: pick({ en: '2nd Argument (SysV)', fr: '2e argument (SysV)' }), type: 'desc' },
     { match: 4, text: 'RDX', type: 'reg' },
-    { match: 4, text: '3rd Argument (SysV)', type: 'desc' },
+    { match: 4, text: pick({ en: '3rd Argument (SysV)', fr: '3e argument (SysV)' }), type: 'desc' },
     { match: 5, text: 'RCX', type: 'reg' },
-    { match: 5, text: '4th Argument (SysV)', type: 'desc' },
+    { match: 5, text: pick({ en: '4th Argument (SysV)', fr: '4e argument (SysV)' }), type: 'desc' },
     { match: 6, text: 'RSP', type: 'reg' },
-    { match: 6, text: 'Stack Pointer', type: 'desc' },
+    { match: 6, text: pick({ en: 'Stack Pointer', fr: 'Pointeur de pile' }), type: 'desc' },
     { match: 7, text: 'RBP', type: 'reg' },
-    { match: 7, text: 'Base Pointer', type: 'desc' },
+    { match: 7, text: pick({ en: 'Base Pointer', fr: 'Pointeur de base' }), type: 'desc' },
     { match: 8, text: 'RIP', type: 'reg' },
-    { match: 8, text: 'Instruction Pointer', type: 'desc' }
+    { match: 8, text: pick({ en: 'Instruction Pointer', fr: 'Pointeur d’instruction' }), type: 'desc' }
   ].sort(() => Math.random() - 0.5);
 
   let first = null;
@@ -174,26 +175,26 @@ function initRegisterMatch() {
 function instructionDecodeHtml() {
   return `
     <div class="card" style="max-width: 720px; margin: 0 auto;">
-      <h2 style="margin-bottom: 0.5rem;">Instruction Decoder</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Choose the correct meaning. Score: <strong id="id-score">0</strong> / <span id="id-total">0</span></p>
+      <h2 style="margin-bottom: 0.5rem;">${t('games.idTitle')}</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">${t('games.idDesc')} ${t('games.score')}: <strong id="id-score">0</strong> / <span id="id-total">0</span></p>
       <pre id="id-prompt" class="code-block" style="font-size: 1.1rem;"></pre>
       <div id="id-choices" style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;"></div>
       <p id="id-feedback" style="margin-top: 1rem; min-height: 1.5rem;"></p>
-      <button id="id-next" class="btn btn-primary" style="display: none; margin-top: 0.5rem;">Next</button>
+      <button id="id-next" class="btn btn-primary" style="display: none; margin-top: 0.5rem;">${t('games.next')}</button>
     </div>
   `;
 }
 
 function initInstructionDecode() {
   const questions = [
-    { q: 'mov rax, 5', a: 'Copy immediate 5 into RAX', w: ['Add 5 to RAX', 'Compare RAX with 5', 'Push 5 onto the stack'] },
-    { q: 'add rbx, rcx', a: 'RBX = RBX + RCX', w: ['RCX = RBX + RCX', 'Swap RBX and RCX', 'RBX = RCX'] },
-    { q: 'xor rax, rax', a: 'Set RAX to 0', w: ['Invert all bits in RAX', 'RAX = RAX * RAX', 'Compare RAX with itself'] },
-    { q: 'cmp rdi, 0 / je label', a: 'Jump to label if RDI equals 0', w: ['Jump if RDI is negative', 'Always jump', 'Jump if RDI is not zero'] },
-    { q: 'push rax', a: 'Store RAX on the stack and decrease RSP', w: ['Load RAX from the stack', 'Clear RAX', 'Increment RSP'] },
-    { q: 'shl rax, 1', a: 'Multiply RAX by 2 (shift left)', w: ['Divide RAX by 2', 'Rotate RAX', 'Set bit 1 in RAX'] },
-    { q: 'syscall', a: 'Invoke a kernel system call using RAX/args', w: ['Call a user function', 'Halt the CPU', 'Return from procedure'] },
-    { q: 'lea rdi, [rbx+8]', a: 'Load address rbx+8 into RDI (no memory read)', w: ['Load 8 bytes from RBX into RDI', 'Add 8 to RDI', 'Store RDI at rbx+8'] }
+    { q: 'mov rax, 5', a: pick({ en: 'Copy immediate 5 into RAX', fr: 'Copier l’immédiat 5 dans RAX' }), w: [pick({ en: 'Add 5 to RAX', fr: 'Ajouter 5 à RAX' }), pick({ en: 'Compare RAX with 5', fr: 'Comparer RAX à 5' }), pick({ en: 'Push 5 onto the stack', fr: 'Empiler 5' })] },
+    { q: 'add rbx, rcx', a: 'RBX = RBX + RCX', w: ['RCX = RBX + RCX', pick({ en: 'Swap RBX and RCX', fr: 'Échanger RBX et RCX' }), 'RBX = RCX'] },
+    { q: 'xor rax, rax', a: pick({ en: 'Set RAX to 0', fr: 'Mettre RAX à 0' }), w: [pick({ en: 'Invert all bits in RAX', fr: 'Inverser tous les bits de RAX' }), 'RAX = RAX * RAX', pick({ en: 'Compare RAX with itself', fr: 'Comparer RAX à lui-même' })] },
+    { q: 'cmp rdi, 0 / je label', a: pick({ en: 'Jump to label if RDI equals 0', fr: 'Sauter à label si RDI vaut 0' }), w: [pick({ en: 'Jump if RDI is negative', fr: 'Sauter si RDI est négatif' }), pick({ en: 'Always jump', fr: 'Toujours sauter' }), pick({ en: 'Jump if RDI is not zero', fr: 'Sauter si RDI ≠ 0' })] },
+    { q: 'push rax', a: pick({ en: 'Store RAX on the stack and decrease RSP', fr: 'Empiler RAX et diminuer RSP' }), w: [pick({ en: 'Load RAX from the stack', fr: 'Dépiler dans RAX' }), pick({ en: 'Clear RAX', fr: 'Effacer RAX' }), pick({ en: 'Increment RSP', fr: 'Incrémenter RSP' })] },
+    { q: 'shl rax, 1', a: pick({ en: 'Multiply RAX by 2 (shift left)', fr: 'Multiplier RAX par 2 (décalage gauche)' }), w: [pick({ en: 'Divide RAX by 2', fr: 'Diviser RAX par 2' }), pick({ en: 'Rotate RAX', fr: 'Rotation de RAX' }), pick({ en: 'Set bit 1 in RAX', fr: 'Mettre le bit 1 de RAX' })] },
+    { q: 'syscall', a: pick({ en: 'Invoke a kernel system call using RAX/args', fr: 'Appeler le noyau via RAX/args' }), w: [pick({ en: 'Call a user function', fr: 'Appeler une fonction utilisateur' }), pick({ en: 'Halt the CPU', fr: 'Arrêter le CPU' }), pick({ en: 'Return from procedure', fr: 'Retour de procédure' })] },
+    { q: 'lea rdi, [rbx+8]', a: pick({ en: 'Load address rbx+8 into RDI (no memory read)', fr: 'Charger l’adresse rbx+8 dans RDI (sans lecture mémoire)' }), w: [pick({ en: 'Load 8 bytes from RBX into RDI', fr: 'Charger 8 octets depuis RBX dans RDI' }), pick({ en: 'Add 8 to RDI', fr: 'Ajouter 8 à RDI' }), pick({ en: 'Store RDI at rbx+8', fr: 'Écrire RDI à rbx+8' })] }
   ].sort(() => Math.random() - 0.5);
 
   let i = 0;
@@ -233,11 +234,11 @@ function initInstructionDecode() {
           score++;
           scoreEl.textContent = score;
           feedback.style.color = 'var(--accent-green)';
-          feedback.textContent = 'Correct!';
+          feedback.textContent = t('games.correct');
           btn.style.borderColor = 'var(--accent-green)';
         } else {
           feedback.style.color = 'var(--accent-red)';
-          feedback.textContent = `Wrong. Answer: ${q.a}`;
+          feedback.textContent = `${t('games.wrong')} ${q.a}`;
           btn.style.borderColor = 'var(--accent-red)';
         }
         nextBtn.style.display = 'inline-flex';
@@ -252,16 +253,16 @@ function initInstructionDecode() {
 function bitwiseHtml() {
   return `
     <div class="card" style="max-width: 720px; margin: 0 auto;">
-      <h2>Bitwise Challenge</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Start from the value and apply operations to reach the target.</p>
+      <h2>${t('games.bwTitle')}</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">${t('games.bwDesc')}</p>
       <div style="font-family: 'JetBrains Mono', monospace; margin-bottom: 1rem;">
         <div>Start:  <span id="bw-start" style="color: var(--accent-blue);"></span></div>
-        <div>Current:<span id="bw-cur" style="color: var(--accent-green);"></span></div>
-        <div>Target: <span id="bw-target" style="color: var(--accent-amber);"></span></div>
-        <div style="margin-top: 0.5rem;">Moves: <span id="bw-moves">0</span></div>
+        <div>${t('games.current')}:<span id="bw-cur" style="color: var(--accent-green);"></span></div>
+        <div>${t('games.target')}: <span id="bw-target" style="color: var(--accent-amber);"></span></div>
+        <div style="margin-top: 0.5rem;">${t('games.moves')}: <span id="bw-moves">0</span></div>
       </div>
       <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;" id="bw-ops"></div>
-      <button id="bw-reset" class="btn btn-ghost" style="margin-top: 1rem;">Reset Round</button>
+      <button id="bw-reset" class="btn btn-ghost" style="margin-top: 1rem;">${t('games.reset')}</button>
     </div>
   `;
 }
@@ -352,17 +353,17 @@ function initBitwise() {
 function stackPuzzleHtml() {
   return `
     <div class="card" style="max-width: 720px; margin: 0 auto;">
-      <h2>Stack Puzzle</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 1rem;">Use PUSH / POP so the stack (top→bottom) matches the target.</p>
+      <h2>${t('games.spTitle')}</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">${t('games.spDesc')}</p>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
         <div>
-          <h3 style="font-size: 0.95rem;">Registers</h3>
+          <h3 style="font-size: 0.95rem;">${t('editor.registers')}</h3>
           <div id="sp-regs" style="font-family: 'JetBrains Mono', monospace;"></div>
         </div>
         <div>
-          <h3 style="font-size: 0.95rem;">Stack (top first)</h3>
+          <h3 style="font-size: 0.95rem;">${t('editor.stackPanel')} (top first)</h3>
           <div id="sp-stack" style="font-family: 'JetBrains Mono', monospace; min-height: 120px; background: var(--bg-code); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;"></div>
-          <div style="margin-top: 0.75rem; color: var(--text-secondary); font-size: 0.85rem;">Target: <span id="sp-target" style="color: var(--accent-amber); font-family: 'JetBrains Mono', monospace;"></span></div>
+          <div style="margin-top: 0.75rem; color: var(--text-secondary); font-size: 0.85rem;">${t('games.target')}: <span id="sp-target" style="color: var(--accent-amber); font-family: 'JetBrains Mono', monospace;"></span></div>
         </div>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" id="sp-actions"></div>
@@ -416,7 +417,7 @@ function initStackPuzzle() {
 
   actionsEl.innerHTML = actions.map((a, i) =>
     `<button class="btn btn-secondary" data-i="${i}">${a.label}</button>`
-  ).join('') + `<button class="btn btn-ghost" id="sp-reset">Reset</button>`;
+  ).join('') + `<button class="btn btn-ghost" id="sp-reset">${t('games.reset')}</button>`;
 
   actionsEl.querySelectorAll('button[data-i]').forEach((btn) => {
     btn.onclick = () => {
@@ -425,7 +426,7 @@ function initStackPuzzle() {
         ops++;
         draw();
       } catch {
-        window.showToast?.('Stack underflow', 'error');
+        window.showToast?.(t('lesson.stackUnderflow'), 'error');
       }
     };
   });

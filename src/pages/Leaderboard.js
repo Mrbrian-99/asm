@@ -1,9 +1,9 @@
 import { getState } from '../state.js';
+import { t } from '../i18n/index.js';
 
 export default function renderLeaderboard() {
   const state = getState();
   
-  // Generate some fake "ghost" players for the leaderboard
   const ghosts = [
     { username: 'x64_ninja', xp: 4500, level: 23, badges: 12 },
     { username: 'segfault_king', xp: 3200, level: 17, badges: 9 },
@@ -15,9 +15,8 @@ export default function renderLeaderboard() {
     { username: 'newbie101', xp: 50, level: 1, badges: 0 }
   ];
   
-  // Add current user
   const userStats = {
-    username: state.username + ' (You)',
+    username: `${state.username} ${t('leaderboard.you')}`,
     xp: state.xp,
     level: state.level,
     badges: state.badges.length,
@@ -35,7 +34,7 @@ export default function renderLeaderboard() {
         ${player.username}
       </div>
       <div style="flex: 1; text-align: center; color: var(--accent-blue);">
-        Lvl ${player.level}
+        ${t('leaderboard.lvl', { n: player.level })}
       </div>
       <div style="flex: 1; text-align: center; color: var(--accent-purple);">
         ${player.badges} <i data-lucide="award" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i>
@@ -50,17 +49,17 @@ export default function renderLeaderboard() {
     <div style="max-width: 800px; margin: 0 auto;">
       <div style="text-align: center; margin-bottom: 3rem;">
         <i data-lucide="trophy" style="width: 64px; height: 64px; color: var(--accent-amber); margin-bottom: 1rem;"></i>
-        <h1 class="glow-text">Global Leaderboard</h1>
-        <p style="color: var(--text-secondary);">See how you stack up against other assembly learners.</p>
+        <h1 class="glow-text">${t('leaderboard.title')}</h1>
+        <p style="color: var(--text-secondary);">${t('leaderboard.subtitle')}</p>
       </div>
       
       <div class="card" style="padding: 0;">
         <div style="display: flex; padding: 1rem; border-bottom: 2px solid var(--border); font-weight: bold; color: var(--text-secondary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;">
-          <div style="width: 50px;">Rank</div>
-          <div style="flex: 2;">Hacker</div>
-          <div style="flex: 1; text-align: center;">Level</div>
-          <div style="flex: 1; text-align: center;">Badges</div>
-          <div style="flex: 1; text-align: right;">Experience</div>
+          <div style="width: 50px;">${t('leaderboard.rank')}</div>
+          <div style="flex: 2;">${t('leaderboard.hacker')}</div>
+          <div style="flex: 1; text-align: center;">${t('leaderboard.level')}</div>
+          <div style="flex: 1; text-align: center;">${t('leaderboard.badges')}</div>
+          <div style="flex: 1; text-align: right;">${t('leaderboard.experience')}</div>
         </div>
         
         <div style="padding: 0.5rem;">

@@ -1,31 +1,32 @@
 import { completeProject } from '../state.js';
+import { t } from '../i18n/index.js';
 
 export function renderXorCipher() {
   return `
     <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
       <div style="flex: 2; min-width: 300px;">
-        <h1 class="glow-text">XOR Cipher</h1>
-        <p style="color: var(--text-secondary); margin-bottom: 2rem;">A simple symmetric encryption algorithm. A XOR B XOR B = A.</p>
+        <h1 class="glow-text">${t('xor.title')}</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">A XOR B XOR B = A.</p>
         
         <div class="card" style="margin-bottom: 1.5rem;">
           <div style="margin-bottom: 1rem;">
-            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Plaintext / Input:</label>
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">${t('xor.plaintext')}:</label>
             <textarea id="xor-input" style="width: 100%; height: 100px; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); padding: 0.5rem; font-family: 'JetBrains Mono', monospace;"></textarea>
           </div>
           
           <div style="margin-bottom: 1.5rem;">
-            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Encryption Key (Repeats):</label>
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">${t('xor.key')}:</label>
             <input type="text" id="xor-key" value="SECRET" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); padding: 0.5rem; font-family: 'JetBrains Mono', monospace;" />
           </div>
           
           <div style="display: flex; gap: 1rem;">
-            <button id="btn-encrypt" class="btn btn-primary" style="flex: 1;"><i data-lucide="lock"></i> Encrypt to Hex</button>
-            <button id="btn-decrypt" class="btn btn-secondary" style="flex: 1;"><i data-lucide="unlock"></i> Decrypt from Hex</button>
+            <button id="btn-encrypt" class="btn btn-primary" style="flex: 1;"><i data-lucide="lock"></i> ${t('xor.encrypt')}</button>
+            <button id="btn-decrypt" class="btn btn-secondary" style="flex: 1;"><i data-lucide="unlock"></i> ${t('xor.decrypt')}</button>
           </div>
         </div>
         
         <div class="card">
-          <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Output:</label>
+          <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">${t('xor.result')}:</label>
           <pre id="xor-output" class="code-block" style="min-height: 100px; margin: 0;"></pre>
         </div>
       </div>

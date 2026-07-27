@@ -1,10 +1,12 @@
+import { t } from '../i18n/index.js';
+
 export default function renderAdvanced() {
   setTimeout(initAdvanced, 0);
 
   return `
     <div style="margin-bottom: 3rem; text-align: center;">
-      <h1 class="glow-text">Advanced Assembly Concepts</h1>
-      <p style="color: var(--text-secondary);">Deep dives into memory formatting and networking.</p>
+      <h1 class="glow-text">${t('advanced.title')}</h1>
+      <p style="color: var(--text-secondary);">${t('advanced.subtitle')}</p>
     </div>
     
     <div style="display: flex; flex-direction: column; gap: 4rem;">
@@ -12,7 +14,7 @@ export default function renderAdvanced() {
       <!-- Memory Dump Explorer -->
       <section>
         <h2 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
-          <i data-lucide="database" style="color: var(--accent-blue);"></i> Memory Dump Explorer
+          <i data-lucide="database" style="color: var(--accent-blue);"></i> ${t('advanced.memTitle')}
         </h2>
         <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
           <div style="flex: 2; min-width: 300px;">
@@ -21,10 +23,10 @@ export default function renderAdvanced() {
 This is sample data for demonstration.
 ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789</textarea>
               <div style="display: flex; gap: 1rem;">
-                <button id="btn-mem-update" class="btn btn-primary">Update Memory</button>
+                <button id="btn-mem-update" class="btn btn-primary">${t('advanced.updateMem')}</button>
                 <div style="flex: 1; display: flex; align-items: center; background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 0.5rem;">
                   <i data-lucide="search" style="color: var(--text-secondary); width: 16px;"></i>
-                  <input type="text" id="mem-search" placeholder="Search hex or ASCII..." style="background: transparent; border: none; color: var(--text-primary); padding: 0.5rem; outline: none; width: 100%;" />
+                  <input type="text" id="mem-search" placeholder="${t('advanced.searchPh')}" style="background: transparent; border: none; color: var(--text-primary); padding: 0.5rem; outline: none; width: 100%;" />
                 </div>
               </div>
             </div>
@@ -36,8 +38,8 @@ ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789</textarea>
           
           <div style="flex: 1; min-width: 300px;">
             <div class="card" style="height: 100%; background: var(--bg-secondary);">
-              <h3 style="margin-bottom: 1rem;">memdump.asm Concept</h3>
-              <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">The original memdump.asm works by passing an address and a length to a print function.</p>
+              <h3 style="margin-bottom: 1rem;">${t('advanced.memConcept')}</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">${t('advanced.memConceptDesc')}</p>
               <pre class="code-block" style="font-size: 0.75rem; background: var(--bg-primary);"><code>; Print 16 bytes per line
 mov rcx, 16      ; Bytes per row
 
@@ -62,10 +64,10 @@ mov rcx, 16      ; Bytes per row
       <!-- HTTP Server Explainer -->
       <section>
         <h2 style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;">
-          <i data-lucide="globe" style="color: var(--accent-green);"></i> Assembly HTTP Server Explainer
+          <i data-lucide="globe" style="color: var(--accent-green);"></i> ${t('advanced.httpTitle')}
         </h2>
         <div class="card">
-          <p style="color: var(--text-secondary); margin-bottom: 2rem;">How does <code>httpserver.asm</code> serve web pages? It uses Linux socket syscalls.</p>
+          <p style="color: var(--text-secondary); margin-bottom: 2rem;">${t('advanced.httpIntro')}</p>
           
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; position: relative;">
             <div style="position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: var(--border); z-index: 1;"></div>
@@ -85,7 +87,7 @@ mov rsi, 1       ; SOCK_STREAM (TCP)
 mov rdx, 0       ; Protocol 0
 syscall
 mov [server_fd], rax</code></pre>
-            <p>Creates a network endpoint and returns a file descriptor.</p>
+            <p>${t('advanced.stepSocket')}</p>
           </div>
         </div>
       </section>
@@ -106,12 +108,12 @@ function updateMemDump() {
     const search = (searchEl?.value || '').toLowerCase();
 
     if (text.length === 0) {
-      viewerEl.innerHTML = '<p style="color: var(--text-secondary);">Memory is empty — paste some data and click Update.</p>';
+      viewerEl.innerHTML = `<p style="color: var(--text-secondary);">${t('advanced.memEmpty')}</p>`;
       return;
     }
     
     let html = '<div style="display: flex; font-weight: bold; color: var(--text-secondary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">';
-    html += '<div style="width: 140px;">Address</div><div style="flex: 1;">Hex</div><div style="width: 150px;">ASCII</div></div>';
+    html += `<div style="width: 140px;">${t('advanced.address')}</div><div style="flex: 1;">${t('advanced.hex')}</div><div style="width: 150px;">${t('advanced.ascii')}</div></div>`;
     
     let baseAddr = 0x400000;
     
@@ -178,7 +180,7 @@ mov rsi, 1       ; SOCK_STREAM (TCP)
 mov rdx, 0       ; Protocol 0
 syscall
 mov [server_fd], rax`,
-      desc: "Creates a network endpoint and returns a file descriptor."
+      desc: t('advanced.stepSocket')
     },
     {
       title: "Step 2: sys_bind",
@@ -187,7 +189,7 @@ mov rdi, [server_fd]
 mov rsi, sockaddr_in ; Struct with port 8080
 mov rdx, 16      ; Length of struct
 syscall`,
-      desc: "Binds the socket to a specific port and IP address (INADDR_ANY)."
+      desc: t('advanced.stepBind')
     },
     {
       title: "Step 3: sys_listen",
@@ -195,7 +197,7 @@ syscall`,
 mov rdi, [server_fd]
 mov rsi, 5       ; Backlog queue size
 syscall`,
-      desc: "Tells the OS we are ready to accept incoming connections."
+      desc: t('advanced.stepListen')
     },
     {
       title: "Step 4: sys_accept",
@@ -205,7 +207,7 @@ mov rsi, 0       ; NULL
 mov rdx, 0       ; NULL
 syscall
 mov [client_fd], rax`,
-      desc: "Blocks until a client connects, returns a NEW file descriptor for that client."
+      desc: t('advanced.stepAccept')
     },
     {
       title: "Step 5: sys_read",
@@ -214,7 +216,7 @@ mov rdi, [client_fd]
 mov rsi, buffer
 mov rdx, 1024
 syscall`,
-      desc: "Reads the incoming HTTP GET request from the browser."
+      desc: t('advanced.stepRead')
     },
     {
       title: "Step 6: sys_write",
@@ -228,7 +230,7 @@ syscall
 mov rax, 3       ; sys_close
 mov rdi, [client_fd]
 syscall`,
-      desc: "Sends the HTTP headers and HTML payload back to the browser, then closes the connection."
+      desc: t('advanced.stepWrite')
     }
   ];
   

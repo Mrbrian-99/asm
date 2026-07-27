@@ -1,11 +1,12 @@
 import { completeProject } from '../state.js';
+import { t } from '../i18n/index.js';
 
 export function renderConverter() {
   return `
     <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
       <div style="flex: 2; min-width: 300px;">
-        <h1 class="glow-text">Number Base Converter</h1>
-        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Watch how assembly converts between bases.</p>
+        <h1 class="glow-text">${t('converter.title')}</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">${t('projects.convDesc')}</p>
         
         <div class="card" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
           <div>

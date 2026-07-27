@@ -1,17 +1,18 @@
 import { completeProject } from '../state.js';
+import { t } from '../i18n/index.js';
 
 export function renderSorter() {
   return `
     <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
       <div style="flex: 2; min-width: 300px;">
-        <h1 class="glow-text">Sorting Visualiser</h1>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Watch classic algorithms — the same control flow you write in assembly loops.</p>
+        <h1 class="glow-text">${t('sorter.title')}</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">${t('projects.sortDesc')}</p>
         
         <div class="card" style="margin-bottom: 1.5rem;">
           <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
-            <button id="sort-bubble" class="btn btn-primary" style="flex: 1;">Bubble Sort</button>
-            <button id="sort-selection" class="btn btn-secondary" style="flex: 1;">Selection Sort</button>
-            <button id="sort-insertion" class="btn btn-secondary" style="flex: 1;">Insertion Sort</button>
+            <button id="sort-bubble" class="btn btn-primary" style="flex: 1;">${t('sorter.bubble')}</button>
+            <button id="sort-selection" class="btn btn-secondary" style="flex: 1;">${t('sorter.selection')}</button>
+            <button id="sort-insertion" class="btn btn-secondary" style="flex: 1;">${t('sorter.insertion')}</button>
             <button id="sort-reset" class="btn btn-ghost"><i data-lucide="rotate-ccw"></i></button>
           </div>
           

@@ -1,3 +1,5 @@
+import { t } from './i18n/index.js';
+
 export const routes = {
   '/': () => import('./pages/Home.js').then(m => m.default()),
   '/lesson/:id': (params) => import('./pages/Lesson.js').then(m => m.default(params.id)),
@@ -60,7 +62,7 @@ export async function router() {
 
   if (matchedRoute) {
     try {
-      appElement.innerHTML = '<div class="loader">Loading...</div>';
+      appElement.innerHTML = `<div class="loader">${t('common.loading')}</div>`;
       const content = await matchedRoute(params);
 
       // Stale navigation — a newer route already started
@@ -74,9 +76,9 @@ export async function router() {
       } else if (content == null) {
         appElement.innerHTML = `
           <div class="card">
-            <h2>Empty Page</h2>
-            <p>This route returned no content.</p>
-            <a href="#/" class="btn btn-primary">Go to Dashboard</a>
+            <h2>${t('common.emptyPage')}</h2>
+            <p>${t('common.emptyPageDesc')}</p>
+            <a href="#/" class="btn btn-primary">${t('common.goDashboard')}</a>
           </div>
         `;
       } else {
@@ -92,10 +94,10 @@ export async function router() {
       const message = escapeHtml(e?.message || String(e));
       appElement.innerHTML = `
         <div class="card" style="border-color: var(--accent-red);">
-          <h2 style="color: var(--accent-red);"><i data-lucide="alert-triangle"></i> Page Error</h2>
-          <p>Sorry, there was an error loading this page.</p>
+          <h2 style="color: var(--accent-red);"><i data-lucide="alert-triangle"></i> ${t('common.pageError')}</h2>
+          <p>${t('common.pageErrorDesc')}</p>
           <pre class="code-block">${message}</pre>
-          <a href="#/" class="btn btn-primary" style="margin-top: 1rem;">Go to Dashboard</a>
+          <a href="#/" class="btn btn-primary" style="margin-top: 1rem;">${t('common.goDashboard')}</a>
         </div>
       `;
       if (window.lucide) window.lucide.createIcons({ root: appElement });
@@ -103,10 +105,10 @@ export async function router() {
   } else {
     appElement.innerHTML = `
       <div class="card">
-        <h2><i data-lucide="map-pin-off"></i> 404 - Not Found</h2>
-        <p>The page you're looking for doesn't exist.</p>
+        <h2><i data-lucide="map-pin-off"></i> ${t('common.notFound')}</h2>
+        <p>${t('common.notFoundDesc')}</p>
         <br/>
-        <a href="#/" class="btn btn-primary">Go to Dashboard</a>
+        <a href="#/" class="btn btn-primary">${t('common.goDashboard')}</a>
       </div>
     `;
     if (window.lucide) window.lucide.createIcons({ root: appElement });

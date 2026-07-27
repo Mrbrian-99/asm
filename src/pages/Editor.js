@@ -1,6 +1,7 @@
 import { CodeEditor } from '../components/CodeEditor.js';
 import { CPU } from '../simulator/cpu.js';
 import { Executor } from '../simulator/executor.js';
+import { t } from '../i18n/index.js';
 
 let activeEditor = null;
 let activeCpu = null;
@@ -91,21 +92,21 @@ export default function renderEditor() {
       <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;">
         <div style="display: flex; gap: 0.5rem; align-items: center;">
           <i data-lucide="code-2" style="color: var(--accent-blue);"></i>
-          <h1 style="margin: 0; font-size: 1.25rem;">Code Playground</h1>
+          <h1 style="margin: 0; font-size: 1.25rem;">${t('editor.title')}</h1>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
-          <label style="color: var(--text-secondary); font-size: 0.85rem;">Example</label>
+          <label style="color: var(--text-secondary); font-size: 0.85rem;">${t('editor.example')}</label>
           <select id="editor-example" style="background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.35rem 0.5rem; font-family: inherit;">
-            <option value="basics">Arithmetic</option>
-            <option value="loop">Loop</option>
-            <option value="stack">Stack</option>
-            <option value="compare">Compare / Branch</option>
-            <option value="hello">Hello (sys_write)</option>
-            <option value="xorcipher">XOR Bytes</option>
+            <option value="basics">${t('editor.arithmetic')}</option>
+            <option value="loop">${t('editor.loop')}</option>
+            <option value="stack">${t('editor.stack')}</option>
+            <option value="compare">${t('editor.compare')}</option>
+            <option value="hello">${t('editor.hello')}</option>
+            <option value="xorcipher">${t('editor.xor')}</option>
           </select>
-          <button id="editor-run-btn" class="btn btn-primary" style="padding: 0.35rem 0.85rem;"><i data-lucide="play" style="width: 16px;"></i> Run</button>
-          <button id="editor-step-btn" class="btn btn-secondary" style="padding: 0.35rem 0.85rem;"><i data-lucide="step-forward" style="width: 16px;"></i> Step</button>
-          <button id="editor-reset-btn" class="btn btn-ghost" style="padding: 0.35rem 0.85rem;"><i data-lucide="rotate-ccw" style="width: 16px;"></i> Reset</button>
+          <button id="editor-run-btn" class="btn btn-primary" style="padding: 0.35rem 0.85rem;"><i data-lucide="play" style="width: 16px;"></i> ${t('editor.run')}</button>
+          <button id="editor-step-btn" class="btn btn-secondary" style="padding: 0.35rem 0.85rem;"><i data-lucide="step-forward" style="width: 16px;"></i> ${t('editor.step')}</button>
+          <button id="editor-reset-btn" class="btn btn-ghost" style="padding: 0.35rem 0.85rem;"><i data-lucide="rotate-ccw" style="width: 16px;"></i> ${t('editor.reset')}</button>
         </div>
       </div>
 
@@ -119,17 +120,17 @@ export default function renderEditor() {
 
         <div style="flex: 2; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; min-width: 280px;">
           <div class="card" style="flex: 1; display: flex; flex-direction: column; min-height: 140px;">
-            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="terminal" style="width: 16px;"></i> Output</h3>
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="terminal" style="width: 16px;"></i> ${t('editor.output')}</h3>
             <pre id="editor-output" class="code-block" style="flex: 1; margin: 0; min-height: 100px; white-space: pre-wrap;">Ready. Click Run or Step.</pre>
           </div>
 
           <div class="card">
-            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="cpu" style="width: 16px;"></i> Registers</h3>
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="cpu" style="width: 16px;"></i> ${t('editor.registers')}</h3>
             <div id="editor-registers" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;"></div>
           </div>
 
           <div class="card">
-            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="layers" style="width: 16px;"></i> Stack (top →)</h3>
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="layers" style="width: 16px;"></i> ${t('editor.stackPanel')}</h3>
             <div id="editor-stack" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-secondary); min-height: 2rem;">Empty</div>
           </div>
         </div>

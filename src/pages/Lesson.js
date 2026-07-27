@@ -1,6 +1,7 @@
 import { getLessonById } from '../lessons/index.js';
 import { completeLesson } from '../state.js';
 import { CPU } from '../simulator/cpu.js';
+import { t, localizeLesson } from '../i18n/index.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -32,18 +33,19 @@ const EXAMPLE_LINKS = {
 };
 
 export default function renderLesson(id) {
-  const lesson = getLessonById(id);
+  const raw = getLessonById(id);
 
-  if (!lesson) {
+  if (!raw) {
     return `
       <div class="card">
-        <h2>Lesson not found</h2>
-        <p>Could not find a lesson with ID "${escapeHtml(id)}".</p>
-        <a href="#/" class="btn btn-primary">Back to Home</a>
+        <h2>${t('lesson.notFound')}</h2>
+        <p>${t('lesson.notFoundDesc', { id: escapeHtml(id) })}</p>
+        <a href="#/" class="btn btn-primary">${t('lesson.backHome')}</a>
       </div>
     `;
   }
 
+  const lesson = localizeLesson(raw);
   const sections = Array.isArray(lesson.sections) ? lesson.sections : [];
   const interactiveIds = [];
 
@@ -83,8 +85,8 @@ export default function renderLesson(id) {
         contentHtml = `
           <div class="card" style="border-color: var(--accent-purple); padding: 1.25rem;">
             <div style="display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center;">
-              <h3 style="color: var(--accent-purple); margin: 0;"><i data-lucide="zap"></i> Live Lab</h3>
-              <a href="#/editor?example=${example}" class="btn btn-secondary" style="padding: 0.35rem 0.75rem;">Open in Playground</a>
+              <h3 style="color: var(--accent-purple); margin: 0;"><i data-lucide="zap"></i> ${t('lesson.liveLab')}</h3>
+              <a href="#/editor?example=${example}" class="btn btn-secondary" style="padding: 0.35rem 0.75rem;">${t('lesson.openPlayground')}</a>
             </div>
             <div id="${widgetId}" data-component="${escapeHtml(section.component || '')}"></div>
           </div>
@@ -98,7 +100,7 @@ export default function renderLesson(id) {
     return `
       <div style="margin-bottom: 3rem; animation: slideUp 0.5s ease backwards;">
         <h2 style="color: var(--text-primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
-          ${escapeHtml(section.title || 'Section')}
+          ${escapeHtml(section.title || t('lesson.section'))}
         </h2>
         ${contentHtml}
       </div>
@@ -115,13 +117,13 @@ export default function renderLesson(id) {
     <div style="max-width: 800px; margin: 0 auto; padding-bottom: 4rem;">
       <div style="margin-bottom: 3rem; text-align: center;">
         <div style="font-size: 4rem; margin-bottom: 1rem;">${lesson.icon}</div>
-        <h1 class="glow-text">${lesson.title}</h1>
+        <h1 class="glow-text">${escapeHtml(lesson.title)}</h1>
       </div>
       ${sections.map(renderSection).join('')}
       <div style="margin-top: 4rem; text-align: center; padding: 2rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border);">
-        <h3 style="margin-bottom: 1rem;">Ready to move on?</h3>
+        <h3 style="margin-bottom: 1rem;">${t('lesson.ready')}</h3>
         <button class="btn btn-primary" onclick="window.__completeCurrentLesson()" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
-          <i data-lucide="check-circle"></i> Mark as Complete (+${lesson.xpReward} XP)
+          <i data-lucide="check-circle"></i> ${t('lesson.markComplete', { xp: lesson.xpReward })}
         </button>
       </div>
     </div>
@@ -138,9 +140,9 @@ function mountInteractive(elId, component) {
     cpu.registers.rdi = 0x1000n;
     cpu.registers.rsi = 0x2000n;
     el.innerHTML = `
-      <p style="color: var(--text-secondary); margin-bottom: 0.75rem;">Click a register to set a demo value, or randomize.</p>
+      <p style="color: var(--text-secondary); margin-bottom: 0.75rem;">${t('lesson.clickReg')}</p>
       <div id="${elId}-regs" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;"></div>
-      <button class="btn btn-secondary" id="${elId}-rand" style="margin-top: 0.75rem;">Randomize</button>
+      <button class="btn btn-secondary" id="${elId}-rand" style="margin-top: 0.75rem;">${t('lesson.randomize')}</button>
     `;
     const draw = () => {
       const box = document.getElementById(`${elId}-regs`);
@@ -160,7 +162,7 @@ function mountInteractive(elId, component) {
             cpu.registers[name] = BigInt(val);
             draw();
           } catch {
-            window.showToast?.('Invalid number', 'error');
+            window.showToast?.(t('lesson.invalidNumber'), 'error');
           }
         };
       });
@@ -179,25 +181,25 @@ function mountInteractive(elId, component) {
     const stack = [];
     el.innerHTML = `
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
-        <button class="btn btn-primary" id="${elId}-push">PUSH random</button>
-        <button class="btn btn-secondary" id="${elId}-pop">POP</button>
+        <button class="btn btn-primary" id="${elId}-push">${t('lesson.pushRandom')}</button>
+        <button class="btn btn-secondary" id="${elId}-pop">${t('lesson.pop')}</button>
       </div>
       <div id="${elId}-view" style="font-family: 'JetBrains Mono', monospace; background: var(--bg-code); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; min-height: 100px;"></div>
     `;
     const draw = () => {
       const view = document.getElementById(`${elId}-view`);
       view.innerHTML = stack.length
-        ? stack.map((v, i) => `<div style="color:${i === 0 ? 'var(--accent-amber)' : 'var(--text-primary)'}">${v}${i === 0 ? ' ← RSP (top)' : ''}</div>`).join('')
-        : '<span style="color: var(--text-secondary);">Stack empty</span>';
+        ? stack.map((v, i) => `<div style="color:${i === 0 ? 'var(--accent-amber)' : 'var(--text-primary)'}">${v}${i === 0 ? t('lesson.rspTop') : ''}</div>`).join('')
+        : `<span style="color: var(--text-secondary);">${t('lesson.stackEmpty')}</span>`;
     };
     document.getElementById(`${elId}-push`).onclick = () => {
       stack.unshift(Math.floor(Math.random() * 90) + 10);
       draw();
     };
     document.getElementById(`${elId}-pop`).onclick = () => {
-      if (!stack.length) return window.showToast?.('Stack underflow', 'error');
+      if (!stack.length) return window.showToast?.(t('lesson.stackUnderflow'), 'error');
       const v = stack.shift();
-      window.showToast?.(`Popped ${v}`, 'info');
+      window.showToast?.(t('lesson.popped', { v }), 'info');
       draw();
     };
     draw();
@@ -248,7 +250,7 @@ function mountInteractive(elId, component) {
 
   if (component === 'BitwiseChallenge') {
     el.innerHTML = `
-      <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Enter a value and apply bitwise ops (8-bit view).</p>
+      <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">${t('lesson.bitwiseHint')}</p>
       <input id="${elId}-val" type="number" value="170" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); padding: 0.5rem; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.5rem;" />
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
         <button class="btn btn-secondary" data-op="and">AND 0x0F</button>
@@ -319,7 +321,7 @@ function mountInteractive(elId, component) {
     const fs = new Map([['notes.txt', 'hello from asm']]);
     let fd = null;
     el.innerHTML = `
-      <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Simulated open / read / write / close.</p>
+      <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">${t('lesson.fileSimHint')}</p>
       <input id="${elId}-path" value="notes.txt" style="width: 100%; background: var(--bg-primary); border: 1px solid var(--border); color: var(--text-primary); padding: 0.5rem; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.5rem;" />
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
         <button class="btn btn-secondary" data-op="open">sys_open</button>
@@ -339,11 +341,11 @@ function mountInteractive(elId, component) {
           fd = 3;
           out.textContent = `sys_open("${path}") -> fd=${fd}`;
         } else if (btn.dataset.op === 'read') {
-          if (fd == null) return out.textContent = 'Error: no open fd';
+          if (fd == null) return out.textContent = t('lesson.noFd');
           out.textContent = `sys_read(fd=${fd}) -> "${fs.get(path)}"\nrax = ${fs.get(path).length}`;
         } else if (btn.dataset.op === 'write') {
-          if (fd == null) return out.textContent = 'Error: no open fd';
-          const data = prompt('Bytes to write', 'ASM!');
+          if (fd == null) return out.textContent = t('lesson.noFd');
+          const data = prompt(t('lesson.bytesToWrite'), 'ASM!');
           if (data == null) return;
           fs.set(path, (fs.get(path) || '') + data);
           out.textContent = `sys_write(fd=${fd}) wrote ${data.length} bytes\nfile = "${fs.get(path)}"`;
@@ -356,5 +358,5 @@ function mountInteractive(elId, component) {
     return;
   }
 
-  el.innerHTML = `<p style="color: var(--text-secondary);">Open the playground to try related examples.</p>`;
+  el.innerHTML = `<p style="color: var(--text-secondary);">${t('lesson.openRelated')}</p>`;
 }
