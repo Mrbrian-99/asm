@@ -23,11 +23,21 @@ export function renderNavbar() {
         </div>
       </div>
       
-      <button class="btn btn-ghost" onclick="window.showToast('Settings coming soon!', 'info')" title="Settings">
+      <button class="btn btn-ghost" id="nav-settings-btn" title="Settings">
         <i data-lucide="settings"></i>
       </button>
     </div>
   `;
+}
+
+export function bindNavbarEvents() {
+  const btn = document.getElementById('nav-settings-btn');
+  if (!btn || btn.dataset.bound === '1') return;
+  btn.dataset.bound = '1';
+  btn.addEventListener('click', async () => {
+    const { openSettings } = await import('./Settings.js');
+    openSettings();
+  });
 }
 
 export function updateNavbarProgress() {
@@ -51,4 +61,6 @@ export function updateNavbarProgress() {
     const progressPercent = (xpInLevel / 200) * 100;
     progressFill.style.width = `${progressPercent}%`;
   }
+
+  bindNavbarEvents();
 }

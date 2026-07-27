@@ -13,7 +13,8 @@ export const routes = {
 let routeToken = 0;
 
 export async function router() {
-  const hash = window.location.hash.slice(1) || '/';
+  const rawHash = window.location.hash.slice(1) || '/';
+  const hash = rawHash.split('?')[0] || '/';
   const appElement = document.getElementById('app');
 
   if (!appElement) {

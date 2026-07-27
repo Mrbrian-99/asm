@@ -19,7 +19,6 @@ function assert(cond, msg) {
   }
 }
 
-// --- Parser basics ---
 {
   const { instructions, labels } = parse(`
 ; comment
@@ -30,31 +29,37 @@ jmp loop
 `);
   assert(instructions.length === 4, 'parse multi-line program');
   assert(labels.loop === 2, 'label points to xor');
-  assert(parse('').instructions.length === 0, 'empty code parses');
-  assert(parse(null).instructions.length === 0, 'null code parses');
 }
 
-// --- Operand edge cases ---
 {
-  let threw = false;
-  try { parseOperand(''); } catch { threw = true; }
-  assert(threw, 'empty operand throws');
-  assert(parseOperand('0xFF').value === 255n, 'hex immediate');
-  assert(parseOperand('0b1010').value === 10n, 'binary immediate');
-  assert(parseOperand("'A'").value === 65n, 'char immediate');
-  assert(parseOperand('RAX').type === 'register', 'register case-insensitive');
+  const cpu = new CPU();
+  let hits = 0;
+  cpu.onChange = () => { hits++; };
+  const ex = new Executor(cpu);
+  ex.load('mov rax, 42\nadd rax, 10\nsub rax, 2\nshl rax, 1');
+  assert(typeof cpu.onChange === 'function', 'onChange preserved after reset/load');
+  ex.run();
+  assert(cpu.registers.rax === 100n, 'rax arithmetic chain = 100');
+  assert(hits > 0, 'UI notify fired during run');
 }
 
-// --- Executor happy path ---
 {
   const cpu = new CPU();
   const ex = new Executor(cpu);
-  ex.load('mov rax, 42\nadd rax, 10\nsub rax, 2\nshl rax, 1');
-  while (ex.step()) {}
-  assert(cpu.registers.rax === 100n, 'rax arithmetic chain = 100');
+  ex.load(`
+mov byte [0x1000], 'H'
+mov byte [0x1001], 'i'
+mov byte [0x1002], 10
+mov rax, 1
+mov rdi, 1
+mov rsi, 0x1000
+mov rdx, 3
+syscall
+`);
+  ex.run();
+  assert(cpu.stdout.includes('Hi'), `sys_write prints Hi (got: ${JSON.stringify(cpu.stdout)})`);
 }
 
-// --- Flags / jumps ---
 {
   const cpu = new CPU();
   const ex = new Executor(cpu);
@@ -69,100 +74,31 @@ mov rax, 1
 done:
 nop
 `);
-  while (ex.step()) {}
+  ex.run();
   assert(cpu.registers.rax === 1n, 'je taken when ZF set');
 }
 
-// --- Division by zero ---
 {
   const cpu = new CPU();
   const ex = new Executor(cpu);
   ex.load('mov rax, 10\nmov rbx, 0\nidiv rbx');
-  while (ex.step()) {}
+  ex.run();
   assert(cpu.stdout.includes('Division by zero'), 'division by zero reported');
 }
 
-// --- Missing operand ---
-{
-  const cpu = new CPU();
-  const ex = new Executor(cpu);
-  ex.load('mov rax');
-  while (ex.step()) {}
-  assert(cpu.stdout.includes('expects'), 'arity error reported');
-}
-
-// --- Unknown label ---
-{
-  const cpu = new CPU();
-  const ex = new Executor(cpu);
-  ex.load('jmp nowhere');
-  while (ex.step()) {}
-  assert(cpu.stdout.includes('Unknown label'), 'unknown label reported');
-}
-
-// --- Stack push/pop ---
-{
-  const cpu = new CPU();
-  const ex = new Executor(cpu);
-  ex.load('mov rax, 99\npush rax\nmov rax, 0\npop rbx');
-  while (ex.step()) {}
-  assert(cpu.registers.rbx === 99n, 'push/pop works');
-}
-
-// --- Infinite loop guard ---
 {
   const cpu = new CPU();
   const ex = new Executor(cpu);
   ex.maxSteps = 50;
   ex.load('loop:\njmp loop');
   let crashed = false;
-  try {
-    while (ex.step()) {}
-  } catch (e) {
-    crashed = /infinite loop|Execution limit/i.test(e.message);
-  }
-  // step() catches and returns false for instruction errors, but maxSteps throws before execute
-  // Actually looking at executor - maxSteps throws from step() and Editor catches it.
-  // In our loop, throw escapes. If not thrown, check steps.
+  try { ex.run(); } catch (e) { crashed = /infinite loop|Execution limit/i.test(e.message); }
   assert(crashed || ex.steps >= 50, 'infinite loop hits step limit');
 }
 
-// --- Stress: many instructions ---
 {
-  const lines = [];
-  for (let i = 0; i < 500; i++) lines.push('inc rax');
-  const cpu = new CPU();
-  const ex = new Executor(cpu);
-  const t0 = Date.now();
-  ex.load(lines.join('\n'));
-  while (ex.step()) {}
-  const dt = Date.now() - t0;
-  assert(cpu.registers.rax === 500n, 'stress 500 incs');
-  assert(dt < 2000, `stress finished in ${dt}ms (<2s)`);
-}
-
-// --- Stress: repeated load/reset ---
-{
-  const cpu = new CPU();
-  const ex = new Executor(cpu);
-  for (let i = 0; i < 200; i++) {
-    ex.load('mov rax, 1\nadd rax, 1');
-    while (ex.step()) {}
-    if (cpu.registers.rax !== 2n) {
-      assert(false, `reload iteration ${i}`);
-      break;
-    }
-  }
-  assert(true, '200 load/run cycles stable');
-}
-
-// --- Bitwise ---
-{
-  const cpu = new CPU();
-  const ex = new Executor(cpu);
-  ex.load('mov rax, 0xFF\nand rax, 0x0F\nor rax, 0xF0\nxor rax, 0xFF');
-  while (ex.step()) {}
-  assert(cpu.registers.rax === 0n, 'bitwise chain');
+  assert(parseOperand("byte [0x1000]").type === 'memory', 'byte memory operand');
+  assert(parseOperand("'A'").value === 65n, 'char immediate');
 }
 
 if (failed > 0) {

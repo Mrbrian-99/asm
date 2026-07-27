@@ -1,22 +1,27 @@
+# Dependencies & build
 node_modules/
 dist/
 .vite/
-.DS_Store
-Thumbs.db
-*.log
+.vercel
+coverage/
+
+# Env / OS / editor
 .env
 .env.*
 !.env.example
-.vercel
-coverage/
+.DS_Store
+Thumbs.db
+*.log
 *.local
 
-# Local research / scratch — not part of the app
+# Scratch / research / reference material (not part of the web app)
 Learning-Assembly-x64-main/
+*.asm
 *.docx
 *.pdf
-fix_escaping.ps1
+*.ps1
 test_app.cjs
-_verify*.cjs
-_verify*.js
-_browser*.js
+_verify*
+_browser*
+*.tmp
+*.bak

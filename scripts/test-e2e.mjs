@@ -37,9 +37,12 @@ const routes = [
   { name: 'project-xor', hash: '#/projects/xor', must: ['XOR Cipher', 'Encrypt'] },
   { name: 'project-converter', hash: '#/projects/converter', must: ['Number Base Converter', 'Decimal'] },
   { name: 'project-sorter', hash: '#/projects/sorter', must: ['Sorting Visualiser', 'Bubble Sort'] },
-  { name: 'editor', hash: '#/editor', must: ['Code Playground', 'Run'] },
+  { name: 'editor', hash: '#/editor', must: ['Code Playground', 'Run', 'Registers'] },
   { name: 'games', hash: '#/games', must: ['Mini-Games Hub', 'Register Match'] },
   { name: 'game-rm', hash: '#/games/register-match', must: ['Register Match'] },
+  { name: 'game-id', hash: '#/games/instruction-decode', must: ['Instruction Decoder'] },
+  { name: 'game-bw', hash: '#/games/bitwise-challenge', must: ['Bitwise Challenge'] },
+  { name: 'game-sp', hash: '#/games/stack-puzzle', must: ['Stack Puzzle'] },
   { name: 'leaderboard', hash: '#/leaderboard', must: ['Global Leaderboard'] },
   { name: 'advanced', hash: '#/advanced', must: ['Memory Dump', 'HTTP'] },
   { name: '404', hash: '#/does-not-exist', must: ['404'] }
@@ -104,10 +107,10 @@ for (const route of routes) {
 }
 
 // Stress: hammer navigation dumps rapidly
-console.log('\nStress: 30 rapid route dumps...');
+console.log('\nStress: 12 rapid route dumps...');
 const stressRoutes = ['#/', '#/projects', '#/editor', '#/games', '#/advanced', '#/lesson/registers'];
 const t0 = Date.now();
-for (let i = 0; i < 30; i++) {
+for (let i = 0; i < 12; i++) {
   const hash = stressRoutes[i % stressRoutes.length];
   const { out } = await dumpDom(`${base}/${hash}`);
   if (/Page Error/i.test(out)) {

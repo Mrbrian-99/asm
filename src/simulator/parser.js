@@ -29,8 +29,7 @@ export function parse(code) {
     // Parse instruction
     const parts = line.split(/\s+/);
     const op = parts[0].toLowerCase();
-
-    let argsStr = line.substring(parts[0].length).trim();
+    const argsStr = line.substring(parts[0].length).trim();
     const args = argsStr ? argsStr.split(',').map(a => a.trim()).filter(Boolean) : [];
 
     instructions.push({
@@ -51,6 +50,9 @@ export function parseOperand(operand) {
 
   operand = String(operand).trim();
 
+  // Strip size hints: byte/word/dword/qword [ptr]
+  operand = operand.replace(/^(byte|word|dword|qword)(\s+ptr)?\s+/i, '').trim();
+
   // Is register?
   const regs = [
     'rax', 'rbx', 'rcx', 'rdx', 'rsi', 'rdi', 'rbp', 'rsp',
@@ -64,14 +66,18 @@ export function parseOperand(operand) {
     return { type: 'register', value: operand.toLowerCase() };
   }
 
-  // Is memory? [rax], [rbp-8]
+  // Is memory? [rax], [rbp-8], [0x1000]
   if (operand.startsWith('[') && operand.endsWith(']')) {
     return { type: 'memory', expr: operand.slice(1, -1).trim() };
   }
 
   // Character literal: 'A'
-  if (operand.length === 3 && operand.startsWith("'") && operand.endsWith("'")) {
-    return { type: 'immediate', value: BigInt(operand.charCodeAt(1)) };
+  if (operand.length >= 3 && operand.startsWith("'") && operand.endsWith("'")) {
+    const inner = operand.slice(1, -1);
+    if (inner === '\\n') return { type: 'immediate', value: 10n };
+    if (inner === '\\t') return { type: 'immediate', value: 9n };
+    if (inner === '\\\\') return { type: 'immediate', value: 92n };
+    if (inner.length === 1) return { type: 'immediate', value: BigInt(inner.charCodeAt(0)) };
   }
 
   // Is immediate number?
@@ -90,3 +96,4 @@ export function parseOperand(operand) {
 
   return { type: 'unknown', value: operand };
 }
+
