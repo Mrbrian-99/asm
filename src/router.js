@@ -1,0 +1,121 @@
+export const routes = {
+  '/': () => import('./pages/Home.js').then(m => m.default()),
+  '/lesson/:id': (params) => import('./pages/Lesson.js').then(m => m.default(params.id)),
+  '/editor': () => import('./pages/Editor.js').then(m => m.default()),
+  '/games': () => import('./pages/Games.js').then(m => m.default()),
+  '/games/:id': (params) => import('./pages/Games.js').then(m => m.renderGame(params.id)),
+  '/projects': () => import('./pages/Projects.js').then(m => m.default()),
+  '/projects/:id': (params) => import('./pages/Projects.js').then(m => m.renderProject(params.id)),
+  '/leaderboard': () => import('./pages/Leaderboard.js').then(m => m.default()),
+  '/advanced': () => import('./pages/Advanced.js').then(m => m.default())
+};
+
+let routeToken = 0;
+
+export async function router() {
+  const hash = window.location.hash.slice(1) || '/';
+  const appElement = document.getElementById('app');
+
+  if (!appElement) {
+    console.error('Router: #app element missing');
+    return;
+  }
+
+  // Keep sidebar active states in sync with navigation
+  try {
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) {
+      // renderSidebar is statically available via the page shell; import for tree clarity
+      const { renderSidebar } = await import('./components/Sidebar.js');
+      sidebar.innerHTML = renderSidebar();
+      if (window.lucide) window.lucide.createIcons({ root: sidebar });
+    }
+  } catch (e) {
+    console.warn('Sidebar refresh failed:', e);
+  }
+
+  let matchedRoute = null;
+  let params = {};
+
+  // Prefer more specific routes (longer patterns) first
+  const sortedRoutes = Object.entries(routes).sort((a, b) => b[0].length - a[0].length);
+
+  for (const [routePattern, handler] of sortedRoutes) {
+    const regexPattern = routePattern.replace(/:[a-zA-Z]+/g, '([^/]+)');
+    const regex = new RegExp(`^${regexPattern}$`);
+    const match = hash.match(regex);
+
+    if (match) {
+      matchedRoute = handler;
+      const paramNames = (routePattern.match(/:[a-zA-Z]+/g) || []).map(n => n.slice(1));
+      paramNames.forEach((name, i) => {
+        params[name] = decodeURIComponent(match[i + 1]);
+      });
+      break;
+    }
+  }
+
+  const thisToken = ++routeToken;
+
+  if (matchedRoute) {
+    try {
+      appElement.innerHTML = '<div class="loader">Loading...</div>';
+      const content = await matchedRoute(params);
+
+      // Stale navigation — a newer route already started
+      if (thisToken !== routeToken) return;
+
+      if (typeof content === 'string') {
+        appElement.innerHTML = content;
+      } else if (content instanceof HTMLElement) {
+        appElement.innerHTML = '';
+        appElement.appendChild(content);
+      } else if (content == null) {
+        appElement.innerHTML = `
+          <div class="card">
+            <h2>Empty Page</h2>
+            <p>This route returned no content.</p>
+            <a href="#/" class="btn btn-primary">Go to Dashboard</a>
+          </div>
+        `;
+      } else {
+        appElement.innerHTML = String(content);
+      }
+
+      if (window.lucide) {
+        window.lucide.createIcons({ root: appElement });
+      }
+    } catch (e) {
+      if (thisToken !== routeToken) return;
+      console.error('Route error:', e);
+      const message = escapeHtml(e?.message || String(e));
+      appElement.innerHTML = `
+        <div class="card" style="border-color: var(--accent-red);">
+          <h2 style="color: var(--accent-red);"><i data-lucide="alert-triangle"></i> Page Error</h2>
+          <p>Sorry, there was an error loading this page.</p>
+          <pre class="code-block">${message}</pre>
+          <a href="#/" class="btn btn-primary" style="margin-top: 1rem;">Go to Dashboard</a>
+        </div>
+      `;
+      if (window.lucide) window.lucide.createIcons({ root: appElement });
+    }
+  } else {
+    appElement.innerHTML = `
+      <div class="card">
+        <h2><i data-lucide="map-pin-off"></i> 404 - Not Found</h2>
+        <p>The page you're looking for doesn't exist.</p>
+        <br/>
+        <a href="#/" class="btn btn-primary">Go to Dashboard</a>
+      </div>
+    `;
+    if (window.lucide) window.lucide.createIcons({ root: appElement });
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}

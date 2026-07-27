@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.vite/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
+.vercel
+coverage/
+*.local
+
+# Local research / scratch — not part of the app
+Learning-Assembly-x64-main/
+*.docx
+*.pdf
+fix_escaping.ps1
+test_app.cjs
+_verify*.cjs
+_verify*.js
+_browser*.js
