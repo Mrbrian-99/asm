@@ -82,7 +82,9 @@ export default {
     notFoundDesc: 'La page demandée n’existe pas.',
     backToHub: 'Retour au hub',
     startupError: 'Erreur de démarrage',
-    saveFail: 'Impossible d’enregistrer (stockage plein ?)'
+    saveFail: 'Impossible d’enregistrer (stockage plein ?)',
+    staleChunk: 'Cette page est obsolète après un déploiement. Rechargement…',
+    reloadApp: 'Recharger l’app'
   },
   lesson: {
     notFound: 'Leçon introuvable',

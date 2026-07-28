@@ -82,7 +82,9 @@ export default {
     notFoundDesc: "The page you're looking for doesn't exist.",
     backToHub: 'Back to Hub',
     startupError: 'Startup Error',
-    saveFail: 'Could not save progress (storage full?)'
+    saveFail: 'Could not save progress (storage full?)',
+    staleChunk: 'This page is out of date after a deploy. Reloading…',
+    reloadApp: 'Reload app'
   },
   lesson: {
     notFound: 'Lesson not found',

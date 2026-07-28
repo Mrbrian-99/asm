@@ -1,5 +1,35 @@
 import { t } from './i18n/index.js';
 
+const CHUNK_RELOAD_KEY = 'asm_quest_chunk_reload';
+
+function isChunkLoadError(err) {
+  const msg = String(err?.message || err || '');
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk [\d]+ failed/i.test(msg);
+}
+
+/** After a Vercel deploy, hashed chunks change; cached entry JS still asks for old files. */
+function reloadForStaleChunks() {
+  try {
+    if (sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+      sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      return false;
+    }
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+  } catch {
+    // still attempt one reload
+  }
+  window.location.reload();
+  return true;
+}
+
+function clearChunkReloadFlag() {
+  try {
+    sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export const routes = {
   '/': () => import('./pages/Home.js').then(m => m.default()),
   '/lesson/:id': (params) => import('./pages/Lesson.js').then(m => m.default(params.id)),
@@ -28,12 +58,12 @@ export async function router() {
   try {
     const sidebar = document.getElementById('sidebar');
     if (sidebar) {
-      // renderSidebar is statically available via the page shell; import for tree clarity
       const { renderSidebar } = await import('./components/Sidebar.js');
       sidebar.innerHTML = renderSidebar();
       if (window.lucide) window.lucide.createIcons({ root: sidebar });
     }
   } catch (e) {
+    if (isChunkLoadError(e) && reloadForStaleChunks()) return;
     console.warn('Sidebar refresh failed:', e);
   }
 
@@ -68,6 +98,8 @@ export async function router() {
       // Stale navigation — a newer route already started
       if (thisToken !== routeToken) return;
 
+      clearChunkReloadFlag();
+
       if (typeof content === 'string') {
         appElement.innerHTML = content;
       } else if (content instanceof HTMLElement) {
@@ -91,12 +123,22 @@ export async function router() {
     } catch (e) {
       if (thisToken !== routeToken) return;
       console.error('Route error:', e);
+
+      if (isChunkLoadError(e) && reloadForStaleChunks()) {
+        appElement.innerHTML = `<div class="loader">${t('common.staleChunk')}</div>`;
+        return;
+      }
+
       const message = escapeHtml(e?.message || String(e));
+      const chunkHint = isChunkLoadError(e)
+        ? `<button class="btn btn-primary" style="margin-top: 1rem; margin-right: 0.5rem;" onclick="location.reload()">${t('common.reloadApp')}</button>`
+        : '';
       appElement.innerHTML = `
         <div class="card" style="border-color: var(--accent-red);">
           <h2 style="color: var(--accent-red);"><i data-lucide="alert-triangle"></i> ${t('common.pageError')}</h2>
           <p>${t('common.pageErrorDesc')}</p>
           <pre class="code-block">${message}</pre>
+          ${chunkHint}
           <a href="#/" class="btn btn-primary" style="margin-top: 1rem;">${t('common.goDashboard')}</a>
         </div>
       `;
